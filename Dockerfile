@@ -1,7 +1,7 @@
 FROM python:3.12-slim AS base
 COPY --from=ghcr.io/astral-sh/uv:0.6.5 /uv /usr/local/bin/uv
 WORKDIR /app
-COPY pyproject.toml uv.lock ./
+COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY src src
 ENV PATH="/app/.venv/bin:$PATH" UV_LINK_MODE=copy
 RUN uv sync --locked --no-dev --no-editable

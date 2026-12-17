@@ -28,3 +28,15 @@ jobs:
       - run: uv run --locked ruff format --check src tests scripts
       - run: uv build
       - run: uv run --locked python scripts/check_wheel.py
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --target test -t mini-shell:test .
+      - run: docker run --rm mini-shell:test
+      - run: docker build -t mini-shell:ci .
+      - name: Runtime image answers cd, pwd and whoami
+        run: |
+          out=$(printf 'cd /tmp\npwd\nwhoami\nexit\n' | docker run --rm -i mini-shell:ci)
+          test "$out" = "$(printf '/tmp\nshell')"
