@@ -1,0 +1,25 @@
+[project]
+name = "mini-shell"
+version = "0.2.0"
+description = "An interactive shell with session-local working directories"
+requires-python = ">=3.12"
+dependencies = ["click>=8.2,<9"]
+
+[project.scripts]
+mini-shell = "mini_shell.__main__:main"
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["mypy>=1.14", "pytest>=8", "pytest-cov>=6", "ruff>=0.11", "pexpect>=4.9"]
+
+[tool.mypy]
+strict = true
+
+[tool.ruff]
+line-length = 96
+
+[tool.ruff.lint]
+extend-select = ["I", "B", "UP"]
