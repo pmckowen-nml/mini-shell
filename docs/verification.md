@@ -1,4 +1,4 @@
-# mini-shell 0.2.0: implementation and verification
+# mini-shell 0.2.1: implementation and verification
 
 The shell reads one line, runs one foreground command, and returns to the
 prompt. The following table connects each requirement to code and observable

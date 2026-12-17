@@ -31,7 +31,7 @@ launcher name and an administrator-controlled installation directory.
 
 ```sh
 sudo python3 -m venv /opt/mini-shell
-sudo /opt/mini-shell/bin/python -m pip install --upgrade dist/mini_shell-0.2.0-py3-none-any.whl
+sudo /opt/mini-shell/bin/python -m pip install --upgrade dist/mini_shell-0.2.1-py3-none-any.whl
 sudo mkdir -p /usr/local/bin
 sudo ln -s /opt/mini-shell/bin/mini-shell /usr/local/bin/mini-shell
 ```
@@ -44,7 +44,7 @@ all users, create a shared environment under Program Files:
 
 ```powershell
 py -3.12 -m venv 'C:\Program Files\MiniShell'
-& 'C:\Program Files\MiniShell\Scripts\python.exe' -m pip install --upgrade .\dist\mini_shell-0.2.0-py3-none-any.whl
+& 'C:\Program Files\MiniShell\Scripts\python.exe' -m pip install --upgrade .\dist\mini_shell-0.2.1-py3-none-any.whl
 ```
 
 Add `C:\Program Files\MiniShell\Scripts` to the system `Path` in **Environment
