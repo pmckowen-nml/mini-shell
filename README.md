@@ -1,5 +1,7 @@
 # mini-shell
 
+[![Native platforms](https://github.com/pmckowen-nml/mini-shell/actions/workflows/test.yml/badge.svg)](https://github.com/pmckowen-nml/mini-shell/actions/workflows/test.yml)
+
 Run programs on your `PATH`, with `cd`, `pwd` and `exit` built in. Run all
 commands below from the repository root. Make is optional.
 
@@ -20,12 +22,13 @@ uv run --locked --python 3.12 mini-shell
 ```text
 mini> cd
 mini> pwd
+/home/you
 mini> python -c "print('hello')"
 hello
 mini> exit
 ```
 
-`pwd` prints your home directory. Quote paths with spaces, for example
+`pwd` prints your home directory (`/home/you` above). Quote paths with spaces, for example
 `cd "C:\Program Files"` on Windows or `cd "/Applications"` on macOS.
 Windows preserves backslashes. To invoke a command interpreter's own built-in,
 run its interpreter explicitly, e.g. `cmd.exe /c dir` on Windows.

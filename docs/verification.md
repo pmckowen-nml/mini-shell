@@ -13,15 +13,19 @@ to install it, and the [design notes](architecture.md) for trade-offs.
 | `exit` and EOF | [`_exit`](../src/mini_shell/commands.py) and the input loop | A child exits with 23. A blank line and `exit` preserve that status. EOF after a missing program returns 127. |
 | Recover from errors | `Result` and the CLI | Invalid quoting and a missing directory produce diagnostics on stderr; the next `pwd` still writes to stdout. |
 
-## Verification record · 2026-12-16
+## Verification record · 2026-12-17 (0.2.1)
 
 | Environment or check | Observed result |
 | --- | --- |
-| macOS, Python 3.12 | 19 tests passed. Strict mypy, Ruff lint and format checks passed. |
-| Linux, Python 3.12 slim container | 19 tests passed. The runtime image printed `/tmp` and `shell` after `cd /tmp`, `pwd`, `whoami`. |
-| Distribution | Built a source archive and wheel. A temporary environment installed the wheel and ran both `mini-shell` and `python -m mini_shell` outside the checkout. |
-| Install lifecycle | Install, update and uninstall passed in isolated uv tool and pip environments. Shared-machine permissions and system PATH edits were not exercised. |
-| Native Windows | Pending. The Windows quoting test ran on macOS and Linux. Native executable discovery and console behavior still need Windows evidence. |
+| Windows, Python 3.12 ([CI](https://github.com/pmckowen-nml/mini-shell/actions/workflows/test.yml), `windows-latest`) | 20 tests passed; 3 POSIX-only tests skipped. Strict mypy, Ruff lint and format checks passed. The wheel installed and both entry points ran outside the checkout. |
+| macOS, Python 3.12 (CI `macos-15-intel`, and locally on Apple Silicon) | 23 tests passed, plus the same type, lint and wheel checks. |
+| Linux, Python 3.12 (CI `ubuntu-latest`) | 23 tests passed, plus the same type, lint and wheel checks. |
+| Linux container (CI `docker` job, and locally) | The test image passed 23 tests. The runtime image printed `/tmp` and `shell` after `cd /tmp`, `pwd`, `whoami`. |
+| Install lifecycle (locally) | Install, update and uninstall passed in isolated uv tool and pip environments. Shared-machine permissions and system PATH edits were not exercised. |
+
+Native Windows CI found one bug before this release: at startup `pwd` printed an
+8.3 short path (`RUNNER~1`) while `cd` stored the long form. The session now
+resolves its starting directory, and a test covers it.
 
 ## Reproduce the checks
 
@@ -38,8 +42,9 @@ native Windows check, run `uv run --locked mini-shell`, enter `cd "C:\Program Fi
 on a machine with that directory, then `pwd` and `python -c "import os; print(os.getcwd())"`.
 Both paths should agree. Use `exit` to return to the original terminal.
 
-The [native CI matrix](../.github/workflows/test.yml) runs the tests and the wheel
-check on macOS, Windows and Ubuntu.
+The [CI workflow](../.github/workflows/test.yml) runs the tests, type and lint
+checks and the wheel check on Windows, macOS and Ubuntu, and builds and checks
+the Docker images.
 On Windows, pytest skips POSIX terminal and executable-bit checks. Use `pytest -rs`
 to see the reasons for skips.
 
