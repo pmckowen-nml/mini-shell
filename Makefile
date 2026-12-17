@@ -37,7 +37,7 @@ upgrade-deps:
 install-system update-system:
 	"$(PYTHON)" -m pip install --upgrade .
 uninstall-system:
-	"$(PYTHON)" -m pip uninstall mini-shell
+	"$(PYTHON)" -m pip uninstall -y mini-shell
 test:
 	$(RUN) pytest -q
 lint:

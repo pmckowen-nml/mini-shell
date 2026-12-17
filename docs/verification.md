@@ -2,8 +2,8 @@
 
 The shell reads one line, runs one foreground command, and returns to the
 prompt. The following table connects each requirement to code and observable
-behavior. See the [README](../README.md) for installation and platform-specific
-commands, and the [design notes](architecture.md) for trade-offs.
+behavior. See the [README](../README.md) to run it, the [installation guide](install.md)
+to install it, and the [design notes](architecture.md) for trade-offs.
 
 | Requirement | Implementation | Evidence |
 | --- | --- | --- |
