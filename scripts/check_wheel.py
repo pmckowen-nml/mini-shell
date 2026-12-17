@@ -29,6 +29,6 @@ with TemporaryDirectory() as directory:
             check=True,
             timeout=10,
         )
-        if Path(result.stdout.strip()) != Path(directory).resolve() or result.stderr:
+        if Path(result.stdout.strip()).resolve() != Path(directory).resolve() or result.stderr:
             raise SystemExit(f"Unexpected output: {result}")
     print(f"Verified both entry points: {wheel.name}")

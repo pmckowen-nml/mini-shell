@@ -7,6 +7,9 @@ import sys
 from pathlib import Path
 
 import pytest
+from click.testing import CliRunner
+
+from mini_shell.__main__ import main
 
 SHELL = os.environ.get("MINI_SHELL_BIN") or shutil.which("mini-shell")
 
@@ -92,3 +95,10 @@ def test_non_executable(tmp_path):
 
 def test_exit_status(tmp_path):
     assert run(tmp_path, f'"{sys.executable}" -c "exit(23)"\n\nexit\n').returncode == 23
+
+
+def test_loop_renders_results_in_process():
+    result = CliRunner().invoke(main, input="'\npwd\nexit\n")
+    assert result.exit_code == 0
+    assert "syntax:" in result.stderr
+    assert result.stdout.splitlines() == [str(Path.cwd().resolve())]

@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 import pytest
@@ -48,3 +49,28 @@ def test_bad_input_recovers(line):
     failed = session.execute(line)
     assert failed.status == 2 and failed.error and not failed.stop
     assert session.execute("pwd").status == 0
+
+
+def test_programs_run_in_the_session_directory(tmp_path):
+    session = Session(tmp_path.resolve())
+    check = "import os, sys; sys.exit(not os.path.samefile(os.getcwd(), sys.argv[1]))"
+    assert session.execute(f'"{sys.executable}" -c "{check}" "{tmp_path}"').status == 0
+    assert session.execute(f'"{sys.executable}" -c "raise SystemExit(3)"').status == 3
+    assert session.execute("").status == 3
+    assert session.execute("missing-xyz-123").status == 127
+
+
+def test_removed_directory_recovers(tmp_path):
+    root = tmp_path.resolve()
+    (root / "gone").mkdir()
+    session = Session(root)
+    assert session.execute("cd gone").status == 0
+    (root / "gone").rmdir()
+    failed = session.execute(f'"{sys.executable}" -c pass')
+    assert failed.status == 1 and "no longer exists" in failed.error
+    assert session.execute("cd ..").status == 0
+    assert session.cwd == root
+
+
+def test_starting_directory_is_resolved():
+    assert Session().cwd == Path.cwd().resolve()

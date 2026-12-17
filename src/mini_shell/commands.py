@@ -18,7 +18,7 @@ class Result:
 
 @dataclass
 class Session:
-    cwd: Path = field(default_factory=Path.cwd)
+    cwd: Path = field(default_factory=lambda: Path.cwd().resolve())
     status: int = 0
 
     def execute(self, line: str) -> Result:
@@ -59,8 +59,12 @@ def _cd(session: Session, args: list[str]) -> Result:
     target = args[0] if args else "~"
     if not target:
         return Result(1, error="cd: empty directory name")
+    path = session.cwd / os.path.expanduser(target)
+    if not session.cwd.is_dir():
+        # The current directory was removed: resolve "..", etc. by name instead.
+        path = Path(os.path.normpath(path))
     try:
-        path = (session.cwd / os.path.expanduser(target)).resolve(strict=True)
+        path = path.resolve(strict=True)
         if not path.is_dir():
             return Result(1, error=f"cd: {target}: not a directory")
         if not os.access(path, os.X_OK):
@@ -102,7 +106,7 @@ def _run(argv: list[str], cwd: Path) -> Result:
         child = subprocess.run(argv, cwd=cwd, env=env, check=False)
     except FileNotFoundError as exc:
         if exc.filename == cwd or exc.filename == str(cwd):
-            return Result(1, error=f"cwd: {exc}")
+            return Result(1, error=f"{cwd}: working directory no longer exists")
         return Result(127, error=f"{argv[0]}: command not found")
     except OSError as exc:
         return Result(126, error=f"{argv[0]}: {exc.strerror}")
