@@ -91,6 +91,8 @@ _COMMANDS = {"cd": _cd, "pwd": _pwd, "exit": _exit}
 
 
 def _run(argv: list[str], cwd: Path) -> Result:
+    if not cwd.is_dir():
+        return Result(1, error=f"{cwd}: working directory no longer exists")
     env = dict(os.environ, PWD=str(cwd))
     try:
         if os.name == "nt":
@@ -104,9 +106,7 @@ def _run(argv: list[str], cwd: Path) -> Result:
                 return Result(127, error=f"{argv[0]}: command not found")
             argv = [executable, *argv[1:]]
         child = subprocess.run(argv, cwd=cwd, env=env, check=False)
-    except FileNotFoundError as exc:
-        if exc.filename == cwd or exc.filename == str(cwd):
-            return Result(1, error=f"{cwd}: working directory no longer exists")
+    except FileNotFoundError:
         return Result(127, error=f"{argv[0]}: command not found")
     except OSError as exc:
         return Result(126, error=f"{argv[0]}: {exc.strerror}")
